@@ -1,0 +1,11 @@
+{
+  "name": "gamedev-pipeline",
+  "owner": { "name": "gemini1978v-beep" },
+  "plugins": [
+    {
+      "name": "gamedev-pipeline",
+      "source": "./",
+      "description": "Навыки пайплайна игры: арт → Tripo → Unity (анимация, оружие, бой, камера)."
+    }
+  ]
+}
