@@ -1,0 +1,332 @@
+{
+  "rig": "Hero_Armature",
+  "action": "Hero_Death",
+  "floor_z": 0,
+  "frames": [
+    1,
+    70
+  ],
+  "signatures": {
+    "Hero_Body": "replace-from-inspect",
+    "Hero_Shield": "replace-from-inspect",
+    "Hero_Sword": "replace-from-inspect"
+  },
+  "regions": {
+    "body": {
+      "object": "Hero_Body"
+    },
+    "shield": {
+      "object": "Hero_Shield"
+    },
+    "weapon": {
+      "object": "Hero_Sword"
+    },
+    "guard": {
+      "object": "Hero_Sword",
+      "box": {
+        "z": [
+          0.15,
+          0.35
+        ]
+      }
+    },
+    "tip": {
+      "object": "Hero_Sword",
+      "box": {
+        "z": [
+          0.71,
+          0.8
+        ]
+      }
+    },
+    "plate": {
+      "object": "Hero_Body",
+      "parts": [
+        10
+      ],
+      "rigid": true
+    },
+    "chest": {
+      "object": "Hero_Body",
+      "parts": [
+        0
+      ],
+      "box": {
+        "z": [
+          0.56,
+          0.73
+        ],
+        "x": [
+          -0.095,
+          0.095
+        ]
+      }
+    },
+    "head": {
+      "object": "Hero_Body",
+      "parts": [
+        7,
+        11,
+        12,
+        13,
+        15
+      ]
+    },
+    "palm": {
+      "object": "Hero_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHand"
+      ]
+    },
+    "bootL": {
+      "object": "Hero_Body",
+      "parts": [
+        2
+      ],
+      "rigid": true
+    },
+    "toeL": {
+      "object": "Hero_Body",
+      "parts": [
+        2
+      ],
+      "box": {
+        "y": [
+          -0.2,
+          -0.105
+        ]
+      }
+    },
+    "kneeL": {
+      "object": "Hero_Body",
+      "parts": [
+        1
+      ],
+      "box": {
+        "x": [
+          0,
+          0.2
+        ],
+        "z": [
+          0.21,
+          0.33
+        ]
+      }
+    },
+    "bootR": {
+      "object": "Hero_Body",
+      "parts": [
+        4
+      ],
+      "rigid": true
+    },
+    "toeR": {
+      "object": "Hero_Body",
+      "parts": [
+        4
+      ],
+      "box": {
+        "y": [
+          -0.2,
+          -0.105
+        ]
+      }
+    },
+    "kneeR": {
+      "object": "Hero_Body",
+      "parts": [
+        1
+      ],
+      "box": {
+        "x": [
+          -0.2,
+          0
+        ],
+        "z": [
+          0.21,
+          0.33
+        ]
+      }
+    },
+    "Thumb": {
+      "object": "Hero_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandThumb2",
+        "mixamorig:RightHandThumb3"
+      ]
+    },
+    "Index": {
+      "object": "Hero_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandIndex2",
+        "mixamorig:RightHandIndex3"
+      ]
+    },
+    "Middle": {
+      "object": "Hero_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandMiddle2",
+        "mixamorig:RightHandMiddle3"
+      ]
+    },
+    "Ring": {
+      "object": "Hero_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandRing2",
+        "mixamorig:RightHandRing3"
+      ]
+    },
+    "Pinky": {
+      "object": "Hero_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandPinky2",
+        "mixamorig:RightHandPinky3"
+      ]
+    }
+  },
+  "collisions": [
+    [
+      "shield",
+      "plate"
+    ],
+    [
+      "bootL",
+      "bootR"
+    ]
+  ],
+  "contacts": [
+    [
+      "shield",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "guard",
+      23,
+      70,
+      0.5
+    ],
+    [
+      "tip",
+      23,
+      70,
+      0.5
+    ],
+    [
+      "chest",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "head",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "palm",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "toeL",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "kneeL",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "toeR",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "kneeR",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "Thumb",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "Index",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "Middle",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "Ring",
+      61,
+      70,
+      0.5
+    ],
+    [
+      "Pinky",
+      61,
+      70,
+      0.5
+    ]
+  ],
+  "motion": [
+    {
+      "region": "bootL",
+      "first": 1,
+      "last": 46,
+      "mode": "roll",
+      "max_mm": 0.2,
+      "max_gap_mm": 1.1
+    },
+    {
+      "region": "bootR",
+      "first": 1,
+      "last": 46,
+      "mode": "roll",
+      "max_mm": 0.2,
+      "max_gap_mm": 1.1
+    },
+    {
+      "region": "weapon",
+      "first": 14,
+      "last": 21,
+      "mode": "drop",
+      "max_mm": 0.1
+    }
+  ]
+}
