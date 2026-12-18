@@ -1,0 +1,128 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.Animations;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.IO;
+public static class BuildT4 {
+ const string dir="Assets/KoE_Tiefling_v4/";
+ const string model=dir+"Tiefling_v4.fbx";
+ static readonly string output=Path.GetFullPath("Build/") + Path.DirectorySeparatorChar;
+ static AnimatorStateTransition Link(AnimatorState src, AnimatorState dest,int frames,string condition="", bool on=true,float exit=-1){
+  var t=src.AddTransition(dest); t.hasFixedDuration=true;t.duration=frames/24f;
+  t.hasExitTime=exit>=0; if(t.hasExitTime)t.exitTime=exit;
+  if(condition!="") t.AddCondition(on?AnimatorConditionMode.If:AnimatorConditionMode.IfNot,0,condition);
+  t.offset=dest.name=="Walk"?(20-frames)/32f:0;
+  return t;
+ }
+ public static void Run(){
+  if(!Application.isBatchMode || File.Exists(dir+"Tiefling.controller") || File.Exists(output+"Tiefling_v4.unitypackage"))
+    throw new Exception("Use a new, isolated Unity project");
+  Directory.CreateDirectory(output);
+  var imp=(ModelImporter)AssetImporter.GetAtPath(model);
+  imp.animationType=ModelImporterAnimationType.Generic;
+  imp.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
+  imp.animationCompression=ModelImporterAnimationCompression.Off;
+  imp.resampleCurves=false;imp.importAnimation=true;imp.optimizeGameObjects=false;
+  imp.SaveAndReimport();
+  imp=(ModelImporter)AssetImporter.GetAtPath(model);
+  var defs=imp.defaultClipAnimations;
+  foreach(var c in defs){
+   Debug.Log("T4 take "+c.name+" "+c.firstFrame+"-"+c.lastFrame);
+   c.loopTime=c.name=="Walk"||c.name=="Idle"; c.loopPose=false;
+   c.lockRootHeightY=true;c.lockRootPositionXZ=true;c.lockRootRotation=true;
+  }
+  imp.clipAnimations=defs;imp.SaveAndReimport();
+  var clips=AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToDictionary(c=>c.name);
+  var go=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
+  var bones=go.GetComponentsInChildren<Transform>(true);
+  Debug.Log("T4 hierarchy "+bones.Length+" "+string.Join(",",bones.Select(b=>b.name).Take(10)));
+  foreach(var c in clips.Values) Debug.Log("T4 clip "+c.name+" "+c.length+" fps "+c.frameRate+" bindings "+AnimationUtility.GetCurveBindings(c).Length);
+  var lengths=new Dictionary<string,int>{{"Idle",100},{"Walk",32},{"Attack",36},{"Death",61}};
+  if(clips.Count!=4 || lengths.Any(k=>Math.Abs(clips[k.Key].length-k.Value/24f)>.0002f))throw new Exception("Duration mismatch");
+  var positions=new Dictionary<string,Vector3[]>();
+  foreach(var pair in clips)foreach(int i in new[]{0,1}){
+   pair.Value.SampleAnimation(go,pair.Value.length*i);
+   positions[pair.Key+i]=bones.Select(b=>b.position).ToArray();
+  }
+  foreach(var target in new[]{"Idle1","Walk1","Attack0","Attack1","Death0"}){
+   var origin=positions[target=="Walk1"?"Walk0":"Idle0"];
+   float err=positions[target].Select((v,i)=>Vector3.Distance(v,origin[i])).Max();
+   Debug.Log("T4 seam "+target+" mm "+err*1000);
+   if(err>.0005f)throw new Exception("Pose mismatch");
+  }
+  string path=dir+"Tiefling.controller";
+
+  var ctrl=AnimatorController.CreateAnimatorControllerAtPath(path);
+  ctrl.AddParameter("Moving",AnimatorControllerParameterType.Bool);
+  ctrl.AddParameter("Attack",AnimatorControllerParameterType.Trigger);
+  ctrl.AddParameter("Dead",AnimatorControllerParameterType.Bool);
+  var sm=ctrl.layers[0].stateMachine;
+  AnimatorState State(string n,int x,int y){
+   var st=sm.AddState(n,new Vector3(x,y));st.motion=clips[n];st.writeDefaultValues=false;return st;
+  }
+  var idle=State("Idle",320,40);var walk=State("Walk",640,40);var attack=State("Attack",480,210);var death=State("Death",50,210);
+  sm.defaultState=idle;
+  var die=sm.AddAnyStateTransition(death); die.canTransitionToSelf=false;die.hasExitTime=false;die.hasFixedDuration=true;die.duration=3/24f;die.AddCondition(AnimatorConditionMode.If,0,"Dead");
+  Link(idle,walk,5,"Moving"); Link(walk,idle,5,"Moving",false);
+  Link(idle,attack,2,"Attack"); Link(walk,attack,4,"Attack");
+  Link(attack,walk,4,"Moving",true,32/36f);Link(attack,idle,4,"Moving",false,32/36f);
+  AssetDatabase.SaveAssets();
+  var anim=go.GetComponent<Animator>()??go.AddComponent<Animator>();anim.runtimeAnimatorController=ctrl;anim.applyRootMotion=false;
+  anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+  anim.Rebind();anim.Update(0);
+  void Advance(int ticks){for(int i=0;i<ticks;i++)anim.Update(1f/120);}
+  void Check(string n){
+    Debug.Log("T4 check "+n+" "+anim.GetCurrentAnimatorStateInfo(0).normalizedTime+" "+anim.IsInTransition(0));
+    if(!anim.GetCurrentAnimatorStateInfo(0).IsName(n)||anim.IsInTransition(0))throw new Exception("Transition "+n);
+  }
+  Check("Idle");
+  anim.SetBool("Moving",true);Advance(34); Check("Walk");
+  anim.SetBool("Moving",false);Advance(34);Check("Idle");
+  anim.SetTrigger("Attack"); Advance(18);Check("Attack"); Advance(174);Check("Idle");
+  anim.SetBool("Moving",true);Advance(39);anim.SetTrigger("Attack");Advance(27);Check("Attack");Advance(167);Check("Walk");
+  foreach(string n in new[]{"Idle","Walk","Attack"}){
+   anim.Rebind();anim.Update(0);anim.SetBool("Moving",n=="Walk");
+   anim.Play(n,0,.38f);anim.Update(0);anim.SetBool("Dead",true);Advance(21);Check("Death");Advance(315);Check("Death");
+  }
+  UnityEngine.Object.DestroyImmediate(go);
+  go=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
+  go.name="Tiefling_v4";
+  anim=go.GetComponent<Animator>()??go.AddComponent<Animator>();
+  anim.runtimeAnimatorController=ctrl;anim.applyRootMotion=false;
+  Debug.Log("T4 model avatar "+(anim.avatar!=null && anim.avatar.isValid)+" materials "+string.Join(",",go.GetComponentsInChildren<Renderer>().SelectMany(r=>r.sharedMaterials).Select(m=>m.name+" texture="+(m.mainTexture!=null))));
+  var lit=Shader.Find("Universal Render Pipeline/Lit");
+  if(lit==null)throw new Exception("URP missing");
+  Texture2D Tex(string key,string kind){
+    string f=dir+key+kind+(kind=="Mask"?".png":".jpg");
+    var t=(TextureImporter)AssetImporter.GetAtPath(f);
+    t.maxTextureSize=2048;t.sRGBTexture=kind=="Color";
+    if(kind=="Normal")t.textureType=TextureImporterType.NormalMap;
+    if(kind=="Mask")t.alphaSource=TextureImporterAlphaSource.FromInput;
+    t.SaveAndReimport();
+    return AssetDatabase.LoadAssetAtPath<Texture2D>(f)??throw new Exception(f);
+  }
+  Material Make(string name){
+    string key=name.Contains("Sword")?"Sword":name.StartsWith("tripo")?"Shield":"Body";
+    var m=new Material(lit);
+    if(name.Contains("Mouth"))m.SetColor("_BaseColor",new Color(.35f,.12f,.15f));
+    else if(name.Contains("Teeth"))m.SetColor("_BaseColor",new Color(.96f,.92f,.83f));
+    else{
+     m.SetTexture("_BaseMap",Tex(key,"Color"));
+     m.SetTexture("_BumpMap",Tex(key,"Normal"));m.EnableKeyword("_NORMALMAP");
+     m.SetTexture("_MetallicGlossMap",Tex(key,"Mask"));m.EnableKeyword("_METALLICSPECGLOSSMAP");m.SetFloat("_Smoothness",1);
+    }
+    var pathM=dir+name+".mat";
+
+    AssetDatabase.CreateAsset(m,pathM);
+    return m;
+  }
+  foreach(var r in go.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(m=>Make(m.name)).ToArray();
+  Debug.Log("T4 URP "+string.Join(",",go.GetComponentsInChildren<Renderer>().SelectMany(r=>r.sharedMaterials).Select(m=>m.name+" "+m.GetTexture("_BaseMap"))));
+  PrefabUtility.SaveAsPrefabAsset(go,dir+"Tiefling.prefab");
+  AssetDatabase.SaveAssets();
+  AssetDatabase.ExportPackage("Assets/KoE_Tiefling_v4",output+"Tiefling_v4.unitypackage",ExportPackageOptions.Recurse);
+  Debug.Log("T4 done");
+ }
+}

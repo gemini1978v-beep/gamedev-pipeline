@@ -1,0 +1,332 @@
+{
+  "rig": "Tiefling_Armature",
+  "action": "Tiefling_Death",
+  "floor_z": 0,
+  "frames": [
+    1,
+    62
+  ],
+  "signatures": {
+    "Tiefling_Body": "62f88a0f852bfb6bbb687444f1ae86c53349378b0faa98328ecf67eb0bb63155",
+    "Tiefling_Shield": "0cc70e8a584c73a5d09ee4666cc2381eb75dd6d3a5638d7478c911b5eb1be9ca",
+    "Tiefling_Sword": "b8e42efb145ca914bbf14528aa56b0ff912ad0a94ad3c66904f4a339363f9372"
+  },
+  "regions": {
+    "body": {
+      "object": "Tiefling_Body"
+    },
+    "shield": {
+      "object": "Tiefling_Shield"
+    },
+    "weapon": {
+      "object": "Tiefling_Sword"
+    },
+    "guard": {
+      "object": "Tiefling_Sword",
+      "box": {
+        "z": [
+          0.15,
+          0.35
+        ]
+      }
+    },
+    "tip": {
+      "object": "Tiefling_Sword",
+      "box": {
+        "z": [
+          0.71,
+          0.8
+        ]
+      }
+    },
+    "plate": {
+      "object": "Tiefling_Body",
+      "parts": [
+        10
+      ],
+      "rigid": true
+    },
+    "chest": {
+      "object": "Tiefling_Body",
+      "parts": [
+        0
+      ],
+      "box": {
+        "z": [
+          0.56,
+          0.73
+        ],
+        "x": [
+          -0.095,
+          0.095
+        ]
+      }
+    },
+    "head": {
+      "object": "Tiefling_Body",
+      "parts": [
+        7,
+        11,
+        12,
+        13,
+        15
+      ]
+    },
+    "palm": {
+      "object": "Tiefling_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHand"
+      ]
+    },
+    "bootL": {
+      "object": "Tiefling_Body",
+      "parts": [
+        2
+      ],
+      "rigid": true
+    },
+    "toeL": {
+      "object": "Tiefling_Body",
+      "parts": [
+        2
+      ],
+      "box": {
+        "y": [
+          -0.2,
+          -0.105
+        ]
+      }
+    },
+    "kneeL": {
+      "object": "Tiefling_Body",
+      "parts": [
+        1
+      ],
+      "box": {
+        "x": [
+          0,
+          0.2
+        ],
+        "z": [
+          0.21,
+          0.33
+        ]
+      }
+    },
+    "bootR": {
+      "object": "Tiefling_Body",
+      "parts": [
+        4
+      ],
+      "rigid": true
+    },
+    "toeR": {
+      "object": "Tiefling_Body",
+      "parts": [
+        4
+      ],
+      "box": {
+        "y": [
+          -0.2,
+          -0.105
+        ]
+      }
+    },
+    "kneeR": {
+      "object": "Tiefling_Body",
+      "parts": [
+        1
+      ],
+      "box": {
+        "x": [
+          -0.2,
+          0
+        ],
+        "z": [
+          0.21,
+          0.33
+        ]
+      }
+    },
+    "Thumb": {
+      "object": "Tiefling_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandThumb2",
+        "mixamorig:RightHandThumb3"
+      ]
+    },
+    "Index": {
+      "object": "Tiefling_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandIndex2",
+        "mixamorig:RightHandIndex3"
+      ]
+    },
+    "Middle": {
+      "object": "Tiefling_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandMiddle2",
+        "mixamorig:RightHandMiddle3"
+      ]
+    },
+    "Ring": {
+      "object": "Tiefling_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandRing2",
+        "mixamorig:RightHandRing3"
+      ]
+    },
+    "Pinky": {
+      "object": "Tiefling_Body",
+      "parts": [
+        9
+      ],
+      "groups": [
+        "mixamorig:RightHandPinky2",
+        "mixamorig:RightHandPinky3"
+      ]
+    }
+  },
+  "collisions": [
+    [
+      "shield",
+      "plate"
+    ],
+    [
+      "bootL",
+      "bootR"
+    ]
+  ],
+  "contacts": [
+    [
+      "shield",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "guard",
+      23,
+      62,
+      0.5
+    ],
+    [
+      "tip",
+      23,
+      62,
+      0.5
+    ],
+    [
+      "chest",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "head",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "palm",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "toeL",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "kneeL",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "toeR",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "kneeR",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "Thumb",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "Index",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "Middle",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "Ring",
+      53,
+      62,
+      0.5
+    ],
+    [
+      "Pinky",
+      53,
+      62,
+      0.5
+    ]
+  ],
+  "motion": [
+    {
+      "region": "bootL",
+      "first": 1,
+      "last": 46,
+      "mode": "roll",
+      "max_mm": 0.2,
+      "max_gap_mm": 1.1
+    },
+    {
+      "region": "bootR",
+      "first": 1,
+      "last": 46,
+      "mode": "roll",
+      "max_mm": 0.2,
+      "max_gap_mm": 1.1
+    },
+    {
+      "region": "weapon",
+      "first": 14,
+      "last": 21,
+      "mode": "drop",
+      "max_mm": 0.1
+    }
+  ]
+}

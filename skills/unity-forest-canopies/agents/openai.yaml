@@ -1,0 +1,4 @@
+interface:
+  display_name: "Окружение Unity · Кроны деревьев"
+  short_description: "Придай лиственным деревьям живую форму и проверь сетку"
+  default_prompt: "Примени $unity-forest-canopies к округлым кронам. Проверь силуэты и сохрани неподвижные стволы."

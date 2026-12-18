@@ -1,0 +1,4 @@
+interface:
+  display_name: "Окружение Unity · Цветы и кусты"
+  short_description: "Создание полевых цветов и кустов на обочинах карты Unity"
+  default_prompt: "Примени $unity-wildflowers для разнообразных посадок по маршруту героя и проверь проходимость."

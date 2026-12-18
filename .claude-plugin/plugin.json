@@ -1,7 +1,7 @@
 {
   "name": "gamedev-pipeline",
-  "version": "0.1.0",
-  "description": "Пайплайн инди-игры с ИИ: концепт-арт → 3D в Tripo → Unity (Humanoid, клипы Mixamo, оружие в кулаке, ближний бой, камера как в Dota). Навыки для Claude Code и Codex, проверенные на живом проекте.",
+  "version": "0.2.0",
+  "description": "Полный пайплайн 3D-игры с ИИ (Unity URP + Blender 5.3 + Tripo): 24 проверенных навыка по арту, Tripo, матовой коже, ригу Mixamo, хвату оружия, 1/8-кадровым анимациям, окружению Unity URP + гайд по среде (Blender/MCP/Unity CLI) и установочный промпт.",
   "author": { "name": "gemini1978v-beep" },
   "repository": "https://github.com/gemini1978v-beep/gamedev-pipeline",
   "license": "MIT"

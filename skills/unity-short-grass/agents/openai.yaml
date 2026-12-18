@@ -1,0 +1,4 @@
+interface:
+  display_name: "Окружение Unity · Низкая трава"
+  short_description: "Создание низких луговых трав и клевера на карте Unity"
+  default_prompt: "Примени $unity-short-grass для низкой травы, проверь просветы и проходимость."

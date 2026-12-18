@@ -1,0 +1,4 @@
+interface:
+  display_name: "Реки и берега в Unity URP"
+  short_description: "Создание, восстановление и проверка рек и берегов в Unity"
+  default_prompt: "Примени $unity-river-banks для создания реки с течением, отмелями и растениями. Проверь путь через мост."
