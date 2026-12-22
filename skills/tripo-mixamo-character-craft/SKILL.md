@@ -4,7 +4,7 @@ description: Battle-tested playbook for turning Tripo AI 3D characters and weapo
 license: MIT
 metadata:
   author: user-learned-playbook
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # Tripo + Mixamo Character Craft (Blender 5.3 → Unity)
@@ -210,3 +210,63 @@ Whenever posing a hand-crafted or multi-part armored character (like `Knight3`) 
    - **Soft Chainmail Under-Gloves:** Pin dorsal vertices within `11 mm` of the rigid steel gauntlet back plate to `1.0 Hand` (prevents poke-through), strip cross-finger leaks, and run **5 Laplacian passes** on non-pinned finger/thumb webs.
    - **Face/Neck & Separate Hair Mesh (`Knight_2`):** Strip ALL `Shoulder`/`Spine2` leaks from hair and face! Keep hair & face above jaw (`Z >= 1.215`) at `100% Head`, with a clean `Spine2 ↔ Neck ↔ Head` neck band below and `80/20 Head/Neck` on lowest dangling hair tips.
 5. **Re-Verify:** Confirm `0` stretched edges on all rigid metal plates, re-polish finger clearance (`0` clips) since rigid steel fingers keep full thickness, and inspect macro `look` renders from the exact stress angle.
+
+## 14. Blender-First Mixamo Retargeting Pipeline (`Idle`, `Walk`, `Attack`, `Death_Back`)
+
+Battle-tested on **`05_GoblinArmored`** (Blender 5.3 + raw Mixamo `Sword_And_Shield_*` FBXs, zero Cascadeur dependency). Follow this section whenever building a full humanoid combat animation set on top of an approved Blender `GripPose`.
+
+### 14.1 When to Use Blender-First Over Cascadeur
+- For standard Mixamo clips (`Idle`, `Walk`, `Attack`, `Death_Back`) layered onto an approved Blender `GripPose`, **Blender-first analytical delta-retargeting** beats Cascadeur: zero 1-axis elbow hinge spiral creases, zero AutoPhysics floating surprises, deterministic Python scripts, and exact `0.00000°` start/loop/prop/boot locks.
+- Reserve Cascadeur for custom hand-authored physics motion or raw mocap cleanup where Mixamo has no suitable source clip.
+
+### 14.2 Mixamo Yaw-Alignment Check (`+54.4°` XY Offset Trap)
+- **CRITICAL:** Raw Mixamo `Sword_And_Shield_*.fbx` clips are rotated **`-54.4°` in XY** (`s_fwd ≈ (-0.813, -0.583, 0.0)` vs Blender character forward `-Y = (0, -1, 0)`).
+- Always inspect `s_fwd` on every imported Mixamo FBX first and rotate Mixamo world deltas by **`yaw_align` (e.g. `+54.4°`) around `+Z`** BEFORE layering onto `GripPose`. This immediately yields **`91–98%` edge-first slash alignment** and straight `-Y` walking without manual swing hacks.
+
+### 14.3 Unified `GripPose` Anchor & Rigid Equipment Locks
+- **Unified Start:** `Idle`, `Attack`, and `Death` MUST start at exact **`<Char>_GripPose`** (`0.00000°`, matching `Idle f0`).
+- **Cyclic `Walk` Exception:** An In-Place walk loop starts on heel-contact (`f0 == fN`, `0.00000°`, smooth tangent wrap) so there is no mid-cycle hitch; Unity transitions `Idle ↔ Walk` via a short Animator crossfade. **Always compute and record the exact Unity movement speed** (e.g. **`0.525 m/s`** for 1 m `GoblinArmored` at `30 FPS`, `0..32`) so stance feet never slide in-game!
+- **Rigid Armored Boots:** Lock `LeftToeBase` and `RightToeBase` rigidly to `Foot` (`0.0000°` sole bend on ALL frames). Pivot foot roll cleanly around exact rear-heel / front-toe `Z = 0` contact points (`boot_minZ ≈ 0.0..0.3 mm`).
+- **Rigid Weapon & Shield Grips:** Lock `Weapon_R` + right fingers rigidly to `RightHand`; lock `Shield_L` + `LeftHand` + left fingers rigidly to `LeftForeArm` (`0.00000°` slip on every frame).
+
+### 14.4 Mandatory `Spine2` A-Pose Biceps Weight Bleed Cleanup
+- **Hidden Mixamo A-Pose Trap:** Mixamo auto-skinning in A-pose routinely bleeds **`Spine2` up to `65–73%`** onto inner-biceps vertices all the way down to `t = 0.8` near the elbow! When raising arms overhead (`Attack` windup) or laying an arm out on the floor (`Death_Back`), `Spine2` pulls the inner biceps back toward the ribcage like a taut rubber web.
+- **Diagnostic:** Scan `Arm`-owned vertices (`Arm >= 0.25`) bucketed along `t ∈ [0.0..1.0]` of `RightArm`/`LeftArm` and print average & max `Spine2` weight.
+- **Fix (reproducible script, e.g. `fix_arm_spine2_weights.py`):** Smoothly strip false `Spine2`/`Spine1` bleed on true arm cylinder vertices (`t >= 0.25..0.30` tapering cleanly to `0`, preserving chest/armor/straps), transfer into `RightArm`/`LeftArm` symmetrically, normalize, and cap at **`≤ 4` bones/vertex** for Unity. Re-verify stretched edges (`> 1.6×`) drop across **every** clip (`GripPose 160→64`, `Attack f15 556→353`, `Walk 219→85`).
+
+### 14.5 Honest LBS Elbow & Shoulder De-Pinching (`split_swing_twist` + Clavicle Rhythm)
+- Always audit mesh skinning under honest LBS (`use_deform_preserve_volume = False`).
+- **Forearm Twist Clamp:** `GripPose` already carries `~73°` twist on `RightForeArm`; adding raw Mixamo `+97.5°` hits `~171°` → severe candy-wrapper knot. Decompose forearm delta via `split_swing_twist` around local `Y`, clamp axial twist to **`±25..30°`**, and transfer **`~35%`** of excess smoothly into `Arm` + `Shoulder`.
+- **Scapulo-Humeral Rhythm (Clavicle Engagement):** Whenever abducting/raising an arm `> 50°` (overhead slash or lying dead on back), **NEVER leave `RightShoulder`/`LeftShoulder` frozen (`~4°`)!** Elevate the clavicle **`~18–25°`** and share **`~12–18°`** of axial roll so `Arm` stays under `~50°` swing / `~30°` twist instead of `84°+` in one joint.
+
+### 14.6 Orthonormal 2-Bone Leg IK (Zero Bow-Legs / Corkscrew Knees)
+- Never compute knee pole from `Hips`-rotated `grip_p[l] - grip_p[u]` — torso yaw (`~55°`) rotates a nearly-vertical vector sideways, bowing/corkscrewing both knees!
+- Always build an **orthonormal frame `(bone_dir, ft_fwd × +Z)`** with `pole = perp(ft_fwd, e)` so kneecaps track strictly over toes along `-Y`, giving `0.00 mm` foot slide and straight knees across lunge/walk/recovery.
+
+### 14.7 Per-Clip Artistic & Technical Checklists
+1. **`Idle` (`0..152`, `30 FPS`, `cyclic=True`):**
+   - Check real-time speed: raw Mixamo breathing/sway often looks twitchy on stylized 1 m characters — stretch `2×` (`TIME_SCALE = 2.0`) if needed, linearly close loop drift (`f0 == fN`, `0.00000°`), lock feet via orthonormal 2-bone IK.
+2. **`Attack` (`0..42`, `30 FPS`, `cyclic=False`, Dota 2 Top-Down Readable):**
+   - Trim extreme Mixamo over-reach past peak impact (`0..18` source + impact settle + springy recovery back to exact `GripPose`).
+   - **Silhouette & Rhythm (`slow → fast → settle → recover`):** diagonal back-up-right coiled windup with brief anticipation hold (`f13..f15`, NEVER a vertical "traffic-cop" arm straight over the helmet!), fast diagonal top-right → bottom-left **edge-first** slash (`f19` impact, blade yaw diff `< 10°`, right elbow softly bent `~13°` for power — NOT hyper-straight), juicy follow-through (`f21`), and crisp return.
+   - **Shield:** keep tight, vertical (`tilt ≤ 10°`), acting as a natural left-back counterbalance at impact — NEVER flopping wide left on windup.
+3. **`Walk` (`0..32`, `30 FPS`, `cyclic=True`, In-Place):**
+   - Straight `-Y` tracking (zero duck-foot flare or rightward drift), symmetrical L/R stride, clean heel → flat → toe roll (`minZ ≈ 0.20 mm`, slide `≤ 0.03 mm/frame`).
+   - Grounded weight: `Hips` bob `~30 mm` vertical / `~34 mm` lateral, counter-rotating `Hips` (`~15°`) vs `Spine2` (`~18°`), steady forward gaze (`< 2°`), vertical shield (`tilt < 3°`), `0°` elbow twist.
+4. **`Death_Back` (`0..69`, `30 FPS`, `cyclic=False`, Lying on Back):**
+   - Start at exact `GripPose`, smooth fall with **zero `f57→f58` snap** (`shield` settles smoothly `9 → 3 → 4 → 1 mm`), completely motionless `f59..f69`.
+   - Straight natural legs lying side-by-side (rigid boots, `ToeBase = 0.0000°`), shield **boss (`умбон`) facing straight UP (`+Z`)** with rim touching `Z = 0`, ear-lift so ears clear the floor.
+   - **CRITICAL Right Arm Anatomy When Lying on Back:**
+     - **NEVER pronated** (knuckles/bracer up, palm down) — forces inward shoulder twist!
+     - **NEVER stretched plank-straight or hyperextended** (`-13°` backward elbow kink)!
+     - Roll outward into **natural anatomical supination** (`dorsal Z ≈ -0.97` resting on `Z = 0`, palm & curled fingers UP `+Z`, weapon flat on `Z = 0` at `~0.5–1.5 mm`), elevate **`RightShoulder` (`~19°/17°`)**, add a **relaxed `~35–40°` anatomical elbow bend** angled gently out-and-upward (clear of ear), and keep **`RightHand` neutral (`≤ 12°`, zero sideways kink)**.
+   - **Mandatory Close-Ups:** eye-level low floor shots (`LOW side R/L`, `LOW rear-side`) proving **zero floating**, head-to-armpit macro (`VitalyCU`), and shield-hidden left-elbow macro!
+
+### 14.8 Blender 5.3 Action Slots, Headless QA & Token-Lean Claude Code Workflow
+- **Blender 5.3 Action Slot Trap:** Always create slots with **`act.slots.new(id_type='OBJECT', name='Slot')`** — Blender auto-prepends `'OB'` to yield identifier `'OBSlot'` (`name_display='Slot'`). Passing `name='OBSlot'` creates `'OBOBSlot'`, which mismatches other actions and silently freezes the armature pose when switching clips!
+- **Per-Action Frame Ranges:** Always set `act.use_frame_range = True`, `act.frame_start`, `act.frame_end`, `act.use_cyclic`, plus `scene.render.fps = 30`, `scene.sync_mode = 'FRAME_DROP'`, `scene.use_preview_range = False`, and `prefs.filepaths.save_version = 0` (no `.blend1` bloat on MEGA). Use a session `depsgraph_update_post` helper (`auto_action_range.py`) to auto-sync scene `Start/End` whenever the user switches actions in `Action Editor`.
+- **Headless EEVEE QA + System PIL:** Build, audit (`BVHTree = 0/0/0/0/0` across `sh_torso`, `sh_head`, `sh_larm`, `sw_body`, `sw_sh`), and render contact sheets via headless `blender.exe -b` strictly on `D:` (zero files on `C:`, never `look`). Stitch PNGs via system `python stitch_manifest.py` (bundled Blender Python lacks `PIL`). Inspect **only** the 2 stitched PNGs (`main` + `cu`), then load verified keys into live Blender GUI via Safe Mode without overwriting the master `.blend` until user approval.
+- **Token-Lean Claude Code Orchestration (`opus-5.6-high`):**
+  - Start a **fresh clean session per clip** (`--session-id <uuid> --model claude-opus-5-6 --effort high --autocompact 120000`) and pass **`--strict-mcp-config`** with ONLY the needed `blender` MCP (strips unused `unity`/`cascadeur`/`docs` schemas from every turn).
+  - Resume the hot 1-hour cache ONLY for tiny 1-parameter follow-up tweaks on the same script; reset to a fresh session for new clips or after `> 40` turns.
+  - Maintain a compact ~45-line current state brief (`Docs/ClaudeHandoff/06_*.md`) so the worker never rereads stale reports/skills, cap render-review cycles at **2**, and watch live progress + model/effort/token counters in Windows Terminal via `watch_claude.py`.

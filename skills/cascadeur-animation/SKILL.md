@@ -5,6 +5,8 @@ description: Production playbook for driving Cascadeur 2025+ via cascadeur-mcp a
 
 # Cascadeur Animation Pipeline (Blender 5.3 <-> Cascadeur 2025.3 -> Unity 6)
 
+> **When to skip Cascadeur and stay Blender-first:** For standard Mixamo animation sets (`Idle`, `Walk`, `Attack`, `Death_Back`) layered onto an approved Blender `GripPose`, prefer the **Blender-first analytical retargeting pipeline** in `tripo-mixamo-character-craft` (§14) — it avoids 1-axis elbow hinge spiral knots, AutoPhysics hovering, and FBX round-trip drift, while keeping exact `0.00000°` prop/boot/loop locks. Use Cascadeur primarily for custom hand-authored physics motion, raw mocap cleanup, or poses where no Mixamo source fits.
+
 ## 1. MCP Session Startup & Safety Rules (`cascadeur-mcp`)
 
 1. Start the bridge inside Cascadeur via **Commands -> Start Antigravity MCP Bridge** (or **Window -> Python Console**: `exec(open(r"D:\Tools\cascadeur-mcp-setup\start_bridge.py").read())`).
